@@ -40,12 +40,8 @@ function App() {
       )}
       
       {/* Tailwind Test Component */}
-      <div className="fixed bottom-4 right-4 z-50">
-        <div className="bg-gradient-to-r from-purple-600 to-pink-600 text-white p-4 rounded-2xl shadow-2xl text-center backdrop-blur-sm border border-white/20">
-          <div className="text-sm font-semibold">🎨 Tailwind Active</div>
-          <div className="text-xs opacity-80">Styled with Purple-Pink Theme</div>
-        </div>
-      </div>
+     
+        
     </div>
   );
 }

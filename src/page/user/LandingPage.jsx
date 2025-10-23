@@ -1,331 +1,245 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Navbar from '../../components/Navbar';
 import Card from '../../components/Card';
 import PrimaryButton from '../../components/PrimaryButton';
 
 const LandingPage = ({ onExplore, onOrder }) => {
-  const [currentFeature, setCurrentFeature] = useState(0);
-  const [isVisible, setIsVisible] = useState(false);
+  const canvasRef = useRef(null);
 
+  // Subtle Particle Animation
   useEffect(() => {
-    setIsVisible(true);
-    const interval = setInterval(() => {
-      setCurrentFeature((prev) => (prev + 1) % 3);
-    }, 4000);
-    return () => clearInterval(interval);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 1.5 + 0.5;
+        this.speedX = Math.random() * 0.3 - 0.15;
+        this.speedY = Math.random() * 0.3 - 0.15;
+        this.color = `rgba(34, 197, 94, ${Math.random() * 0.2 + 0.1})`;
+      }
+
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+
+        if (this.x > canvas.width) this.x = 0;
+        if (this.x < 0) this.x = canvas.width;
+        if (this.y > canvas.height) this.y = 0;
+        if (this.y < 0) this.y = canvas.height;
+      }
+
+      draw() {
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const particles = Array.from({ length: 40 }, () => new Particle());
+
+    function animate() {
+      ctx.fillStyle = 'rgba(10, 10, 10, 0.03)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach(particle => {
+        particle.update();
+        particle.draw();
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    const handleResize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   const features = [
     {
-      icon: "🚗",
-      title: "Wide Selection",
-      description: "Choose from 100+ vehicles including sedans, SUVs, luxury cars, and electric vehicles."
-    },
-    {
       icon: "⚡",
-      title: "Instant Booking",
-      description: "Book your perfect car in minutes with our streamlined reservation process."
-    },
-    {
-      icon: "💰",
-      title: "Best Prices",
-      description: "Competitive rates with no hidden fees. Price match guarantee on all rentals."
+      title: "Fast Charging",
+      description: "DC fast charging capable of adding 200 miles in 30 minutes at compatible stations nationwide."
     },
     {
       icon: "🛡️",
-      title: "Full Insurance",
-      description: "Comprehensive coverage included with 24/7 roadside assistance."
+      title: "Comprehensive Warranty",
+      description: "5-year/60,000-mile warranty with 24/7 roadside assistance and maintenance coverage."
     },
     {
-      icon: "🌍",
-      title: "Multiple Locations",
-      description: "Pick up and drop off at any of our 50+ locations nationwide."
+      icon: "💰",
+      title: "Flexible Financing",
+      description: "Competitive rates with options for 0% APR for qualified buyers and lease programs available."
+    },
+    {
+      icon: "🚗",
+      title: "Test Drive Anywhere",
+      description: "Schedule a test drive at your convenience with home delivery options available."
+    },
+    {
+      icon: "🌱",
+      title: "Eco-Friendly Options",
+      description: "Wide selection of hybrid and electric vehicles with sustainable manufacturing practices."
     },
     {
       icon: "⭐",
       title: "Premium Service",
-      description: "Dedicated support team and premium customer experience."
+      description: "Dedicated customer support, mobile service, and priority scheduling at all locations."
     }
   ];
 
-  const carCategories = [
-    { 
-      name: "Economy", 
-      models: "Toyota Vios, Honda City", 
-      price: "₱1,500/day",
-      seats: "5 seats",
-      features: "Fuel Efficient, AC"
-    },
-    { 
-      name: "SUV", 
-      models: "Toyota Fortuner, Honda CR-V", 
-      price: "₱2,500/day",
-      seats: "7 seats", 
-      features: "Spacious, 4WD"
-    },
-    { 
-      name: "Luxury", 
-      models: "Mercedes-Benz, BMW", 
-      price: "₱5,000/day",
-      seats: "5 seats", 
-      features: "Premium, Leather"
-    },
-    { 
-      name: "Electric", 
-      models: "Tesla Model 3, Nissan Leaf", 
-      price: "₱3,500/day",
-      seats: "5 seats", 
-      features: "Eco-Friendly, Fast Charge"
-    }
+  const brands = [
+    { name: "Tesla", logo: "🔋", count: "8 models" },
+    { name: "BMW", logo: "🔷", count: "12 models" },
+    { name: "Mercedes", logo: "⭐", count: "10 models" },
+    { name: "Audi", logo: "🔶", count: "6 models" },
+    { name: "Ford", logo: "🔵", count: "15 models" },
+    { name: "Toyota", logo: "🔴", count: "9 models" }
   ];
 
   const stats = [
-    { number: "100+", label: "Vehicles Available" },
-    { number: "50+", label: "Locations" },
-    { number: "24/7", label: "Customer Support" },
-    { number: "4.9★", label: "Customer Rating" }
-  ];
-
-  const popularCars = [
-    { name: "Toyota Vios", type: "Economy Sedan", price: "₱1,500/day", image: "🚗" },
-    { name: "Honda CR-V", type: "SUV", price: "₱2,800/day", image: "🚙" },
-    { name: "Toyota Innova", type: "MPV", price: "₱2,200/day", image: "🚐" },
-    { name: "Mitsubishi Mirage", type: "Compact", price: "₱1,200/day", image: "🚘" }
+    { number: "2,500+", label: "Vehicles Sold", subtitle: "Satisfied Customers" },
+    { number: "4.8★", label: "Customer Rating", subtitle: "Excellent Service" },
+    { number: "48h", label: "Fast Delivery", subtitle: "Nationwide" },
+    { number: "10+", label: "Top Brands", subtitle: "Premium Selection" }
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 text-white overflow-hidden">
-      {/* Animated Background */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-gray-800"></div>
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(255,140,0,0.1)_0%,transparent_50%)]"></div>
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl animate-pulse-slow"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl animate-pulse-slow delay-1000"></div>
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-green-900 relative overflow-hidden">
+      {/* Subtle Particle Background */}
+      <canvas 
+        ref={canvasRef}
+        className="absolute inset-0 z-0"
+        style={{ background: 'transparent' }}
+      />
+      
+      {/* Clean Background Elements */}
+      <div className="absolute inset-0 z-1">
+        {/* Subtle Gradient Orbs */}
+        <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-to-r from-green-500/20 to-emerald-500/10 rounded-full blur-2xl"></div>
+        <div className="absolute bottom-32 right-16 w-80 h-80 bg-gradient-to-r from-green-600/15 to-emerald-600/15 rounded-full blur-2xl"></div>
+        
+        {/* Minimal Grid */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.02)_1px,transparent_1px)] bg-[size:60px_60px]"></div>
       </div>
-
-      <Navbar onGetStarted={onExplore} />
-
+      
+  
+      
       {/* Hero Section */}
-      <section className="relative z-10 min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-20">
-        <div className="w-full max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            
-            {/* Left Content */}
-            <div className={`space-y-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-              
-              {/* Tagline */}
-              <div className="inline-flex items-center gap-3 bg-orange-500/20 backdrop-blur-lg border border-orange-500/30 px-6 py-3 rounded-full">
-                <div className="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></div>
-                <span className="text-sm font-medium text-orange-300">PREMIUM CAR RENTAL SERVICE</span>
-              </div>
-
-              {/* Main Headline */}
-              <div className="space-y-6">
-                <h1 className="text-6xl sm:text-7xl md:text-8xl font-black leading-none">
-                  <span className="bg-gradient-to-r from-orange-400 to-amber-500 bg-clip-text text-transparent">
-                    DRIVE
-                  </span>
-                  <span className="block text-5xl sm:text-6xl md:text-7xl text-orange-300 mt-4">
-                    YOUR DREAM
-                  </span>
-                </h1>
-                
-                {/* Animated Subtitle */}
-                <div className="h-20 overflow-hidden">
-                  <div className={`transition-transform duration-500 ${currentFeature === 0 ? '-translate-y-0' : currentFeature === 1 ? '-translate-y-20' : '-translate-y-40'}`}>
-                    <p className="text-xl text-orange-200 mb-5">Affordable luxury cars for every occasion</p>
-                    <p className="text-xl text-orange-200 mb-5">Flexible rental plans for your journey</p>
-                    <p className="text-xl text-orange-200">Experience premium service on the road</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4">
-                <PrimaryButton 
-                  label="Book Now" 
-                  onClick={onExplore}
-                  size="large"
-                  className="bg-gradient-to-r from-orange-500 to-amber-600 text-white hover:from-orange-600 hover:to-amber-700 border-2 border-orange-500 px-8 py-4 rounded-xl font-bold transform hover:scale-105 transition-all duration-300 shadow-2xl shadow-orange-500/30"
-                />
-                <PrimaryButton 
-                  label="Browse Cars" 
-                  onClick={onOrder}
-                  type="outline"
-                  size="large"
-                  className="border-2 border-orange-500 text-orange-300 hover:bg-orange-500 hover:text-white px-8 py-4 rounded-xl font-bold transform hover:scale-105 transition-all duration-300 backdrop-blur-sm"
-                />
-              </div>
-
-              {/* Quick Stats */}
-              <div className="grid grid-cols-2 gap-6 pt-8">
-                {stats.map((stat, index) => (
-                  <div key={index} className="text-center p-4 bg-black/40 backdrop-blur-lg rounded-xl border border-orange-500/30">
-                    <div className="text-2xl font-black text-orange-400 mb-1">{stat.number}</div>
-                    <div className="text-sm text-orange-300 font-medium">{stat.label}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Right Visual - Car Showcase */}
-            <div className="relative">
-              {/* Main Display */}
-              <div className="relative h-96 lg:h-[500px] bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl border border-orange-600 shadow-2xl overflow-hidden flex items-center justify-center">
-                
-                {/* Car Display */}
-                <div className="text-center">
-                  <div className="text-8xl mb-6 opacity-90">🚗</div>
-                  <div className="font-mono text-orange-400 text-sm">TOYOTA FORTUNER</div>
-                  <div className="font-mono text-orange-300 text-lg mt-2">READY FOR RENT</div>
-                </div>
-
-                {/* Price Tag */}
-                <div className="absolute top-6 right-6 bg-orange-500 text-white px-4 py-2 rounded-full font-bold">
-                  ₱2,500/day
-                </div>
-
-                {/* Features */}
-                <div className="absolute bottom-6 left-6 right-6">
-                  <div className="grid grid-cols-3 gap-4 text-center">
-                    <div>
-                      <div className="text-orange-300 font-mono text-sm">7 Seats</div>
-                      <div className="text-orange-500 text-xs">CAPACITY</div>
-                    </div>
-                    <div>
-                      <div className="text-orange-300 font-mono text-sm">Auto</div>
-                      <div className="text-orange-500 text-xs">TRANSMISSION</div>
-                    </div>
-                    <div>
-                      <div className="text-orange-300 font-mono text-sm">Diesel</div>
-                      <div className="text-orange-500 text-xs">FUEL</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Floating Elements */}
-              <div className="absolute -top-4 -right-4 w-8 h-8 bg-orange-400 rounded-full blur-sm animate-float shadow-lg shadow-orange-500/50"></div>
-              <div className="absolute -bottom-4 -left-4 w-6 h-6 bg-amber-400 rounded-full blur-sm animate-float-delayed shadow-lg shadow-amber-500/50"></div>
-            </div>
-          </div>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-          <div className="w-6 h-10 border-2 border-orange-500 rounded-full flex justify-center bg-black/40 backdrop-blur-sm">
-            <div className="w-1 h-3 bg-orange-400 rounded-full mt-2"></div>
-          </div>
-        </div>
-      </section>
-
-      {/* Popular Cars Section */}
-      <section className="relative z-10 py-32 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-20">
-            <h2 className="text-5xl sm:text-6xl font-black mb-6">
-              <span className="bg-gradient-to-r from-orange-400 to-amber-500 bg-clip-text text-transparent">
-                POPULAR CARS
+      <section className="relative w-full min-h-screen flex items-center justify-center px-6 sm:px-8 py-12">
+        <div className="relative z-10 w-full max-w-6xl mx-auto text-center">
+          {/* Trust Badge */}
+          <div className="inline-flex items-center gap-2 bg-black/50 backdrop-blur-lg px-4 py-2 rounded-lg border border-green-500/30 mb-8 transition-all duration-300">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-sm font-medium text-green-400">
+                Trusted by 1,000+ Customers
               </span>
-            </h2>
-            <p className="text-xl text-orange-200 max-w-2xl mx-auto">
-              Most rented vehicles loved by our customers
-            </p>
+            </div>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {popularCars.map((car, index) => (
+          
+          {/* Clean Main Heading */}
+          <div className="mb-8">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-4 leading-tight">
+              Discover Your
+            </h1>
+            <div className="relative inline-block">
+              <span className="relative text-4xl sm:text-5xl md:text-6xl font-bold bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent">
+                Perfect Vehicle
+              </span>
+              <div className="absolute -bottom-2 left-0 w-full h-0.5 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full transform scale-x-0 animate-scale-in"></div>
+            </div>
+          </div>
+          
+          {/* Clean Subtitle */}
+          <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+            Premium vehicles from top brands with competitive pricing, flexible financing, 
+            and exceptional service tailored to your needs.
+          </p>
+          
+          {/* Clean Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-xl mx-auto mb-8">
+            {stats.map((stat, index) => (
               <div 
-                key={index}
-                className="group relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl border border-orange-600 p-6 hover:border-orange-400 transition-all duration-500 hover:scale-105 cursor-pointer shadow-2xl shadow-orange-500/20 hover:shadow-orange-400/30"
+                key={index} 
+                className="text-center p-4 rounded-xl bg-gray-800/40 backdrop-blur-lg border border-gray-700 hover:border-green-500/30 transition-all duration-300"
               >
-                <div className="space-y-4">
-                  {/* Car Image */}
-                  <div className="h-32 bg-gradient-to-r from-orange-900/30 to-amber-900/30 rounded-2xl flex items-center justify-center text-6xl">
-                    {car.image}
-                  </div>
-                  
-                  {/* Car Details */}
-                  <div className="space-y-3">
-                    <h3 className="text-xl font-bold text-orange-300">{car.name}</h3>
-                    <p className="text-orange-200 text-sm">{car.type}</p>
-                    
-                    {/* Price */}
-                    <div className="text-2xl font-black text-orange-400">
-                      {car.price}
-                    </div>
-                    
-                    {/* Action Button */}
-                    <PrimaryButton 
-                      label="Rent Now" 
-                      onClick={onExplore}
-                      size="small"
-                      className="w-full bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white border-0 shadow-lg shadow-orange-500/30"
-                    />
-                  </div>
+                <div className="text-xl font-bold text-white mb-1">
+                  {stat.number}
+                </div>
+                <div className="text-sm font-medium text-gray-400 mb-1">
+                  {stat.label}
+                </div>
+                <div className="text-xs text-gray-500">
+                  {stat.subtitle}
                 </div>
               </div>
             ))}
           </div>
+          
+          {/* Clean CTA Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+            <PrimaryButton 
+              label="Browse Inventory" 
+              onClick={onExplore}
+              size="large"
+              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg transform hover:scale-105 transition-all duration-300"
+            />
+            <PrimaryButton 
+              label="Schedule Test Drive" 
+              onClick={onOrder}
+              type="outline"
+              size="large"
+              className="border-2 border-white text-white hover:bg-white/10 backdrop-blur-sm transform hover:scale-105 transition-all duration-300 hover:border-green-400"
+            />
+          </div>
+        </div>
+
+        {/* Clean Scroll Indicator */}
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
+          <div className="animate-bounce">
+            <div className="w-6 h-10 border border-green-500 rounded-full flex justify-center backdrop-blur-sm bg-gray-800/30 transition-all duration-300">
+              <div className="w-0.5 h-3 bg-green-500 rounded-full mt-2"></div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Car Categories Section */}
-      <section className="relative z-10 py-32 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-20">
-            <h2 className="text-5xl sm:text-6xl font-black mb-6">
-              <span className="bg-gradient-to-r from-orange-400 to-amber-500 bg-clip-text text-transparent">
-                CAR CATEGORIES
-              </span>
-            </h2>
-            <p className="text-xl text-orange-200 max-w-2xl mx-auto">
-              Choose the perfect vehicle for your needs and budget
-            </p>
+      {/* Brands Section */}
+      <section className="w-full py-16 bg-gray-800/40 backdrop-blur-lg border-y border-gray-700 relative">
+        <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8">
+          <div className="text-center mb-12">
+            <h3 className="text-base font-semibold text-gray-400 uppercase tracking-widest mb-3">
+              Featured Brands
+            </h3>
+            <div className="w-16 h-0.5 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full"></div>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {carCategories.map((category, index) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+            {brands.map((brand, index) => (
               <div 
-                key={index}
-                className="group relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl border border-orange-600 p-8 hover:border-orange-400 transition-all duration-500 hover:scale-105 cursor-pointer shadow-2xl shadow-orange-500/20"
+                key={index} 
+                className="text-center group p-6 rounded-xl bg-gray-800/30 backdrop-blur-sm border border-gray-700 hover:border-green-500/30 transition-all duration-300 cursor-pointer hover:scale-105"
               >
-                <div className="flex items-start justify-between">
-                  <div className="space-y-4 flex-1">
-                    <h3 className="text-2xl font-bold text-orange-300">{category.name}</h3>
-                    <p className="text-orange-200">{category.models}</p>
-                    
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-orange-400">Price:</span>
-                        <span className="text-orange-300 font-bold">{category.price}</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-orange-400">Seats:</span>
-                        <span className="text-orange-300">{category.seats}</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-orange-400">Features:</span>
-                        <span className="text-orange-300">{category.features}</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Category Icon */}
-                  <div className="text-4xl ml-6 opacity-80">
-                    {category.name === "Economy" && "🚗"}
-                    {category.name === "SUV" && "🚙"}
-                    {category.name === "Luxury" && "🏎️"}
-                    {category.name === "Electric" && "⚡"}
-                  </div>
+                <div className="text-2xl mb-4 group-hover:scale-110 transition-transform duration-300">
+                  {brand.logo}
                 </div>
-                
-                <PrimaryButton 
-                  label={`View ${category.name} Cars`} 
-                  onClick={onExplore}
-                  size="small"
-                  className="w-full mt-6 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white border-0 shadow-lg shadow-orange-500/30"
-                />
+                <div className="text-white font-semibold text-sm mb-2 group-hover:text-green-400 transition-colors duration-300">
+                  {brand.name}
+                </div>
+                <div className="text-xs text-gray-500">{brand.count}</div>
               </div>
             ))}
           </div>
@@ -333,146 +247,105 @@ const LandingPage = ({ onExplore, onOrder }) => {
       </section>
 
       {/* Features Section */}
-      <section className="relative z-10 py-32 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            
-            {/* Left - Feature Showcase */}
-            <div className="space-y-8">
-              <div>
-                <div className="inline-flex items-center gap-2 bg-orange-500/20 backdrop-blur-lg px-4 py-2 rounded-full mb-6 border border-orange-500/30">
-                  <div className="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></div>
-                  <span className="text-sm font-medium text-orange-300">WHY CHOOSE US</span>
-                </div>
-                <h2 className="text-5xl sm:text-6xl font-black mb-6">
-                  <span className="bg-gradient-to-r from-orange-400 to-amber-500 bg-clip-text text-transparent">
-                    PREMIUM
-                  </span>
-                  <span className="block text-orange-300">RENTAL EXPERIENCE</span>
-                </h2>
-                <p className="text-lg text-orange-200 leading-relaxed">
-                  We provide the best car rental experience with well-maintained vehicles, 
-                  competitive pricing, and exceptional customer service. Your journey begins with us.
-                </p>
-              </div>
+      <section className="w-full py-20 bg-gradient-to-b from-gray-800 to-gray-900 relative">
+        <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl font-bold text-white mb-4">
+              Why Choose <span className="bg-gradient-to-r from-green-500 to-emerald-500 bg-clip-text text-transparent">EcoAuto</span>
+            </h2>
+            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
+              Experience automotive excellence with our premium service and commitment to sustainability.
+            </p>
+            <div className="w-20 h-0.5 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto mt-6 rounded-full"></div>
+          </div>
 
-              {/* Feature Highlight */}
-              <div className="bg-gradient-to-br from-orange-500/20 to-amber-500/20 rounded-3xl p-8 border border-orange-500/30 shadow-2xl">
-                <div className="text-4xl mb-4">🛡️</div>
-                <h3 className="text-2xl font-bold text-orange-300 mb-3">Full Coverage Insurance</h3>
-                <p className="text-orange-200">
-                  Every rental includes comprehensive insurance coverage and 24/7 roadside assistance for complete peace of mind.
-                </p>
-              </div>
-            </div>
-
-            {/* Right - Features Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {features.map((feature, index) => (
-                <div 
-                  key={index}
-                  className="group p-6 bg-black/40 backdrop-blur-lg rounded-2xl border border-orange-600/30 hover:border-orange-400 transition-all duration-500 hover:scale-105 cursor-pointer shadow-lg hover:shadow-xl"
-                >
-                  <div className="text-3xl mb-4 group-hover:scale-110 transition-transform duration-300 opacity-80">
-                    {feature.icon}
-                  </div>
-                  <h3 className="font-bold text-orange-300 text-lg mb-2">{feature.title}</h3>
-                  <p className="text-orange-200 text-sm leading-relaxed">{feature.description}</p>
-                </div>
-              ))}
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {features.map((feature, index) => (
+              <Card
+                key={index}
+                icon={feature.icon}
+                title={feature.title}
+                description={feature.description}
+                onClick={onExplore}
+                className="bg-gray-800/40 backdrop-blur-lg border border-gray-700 hover:border-green-500/30 hover:transform hover:-translate-y-2 transition-all duration-300 cursor-pointer"
+              />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="relative z-10 py-32 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          
-          {/* Car Icon */}
-          <div className="relative mb-12">
-            <div className="w-32 h-32 bg-gradient-to-r from-orange-400 to-amber-500 rounded-full mx-auto blur-xl opacity-40 animate-pulse"></div>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-20 h-20 bg-gradient-to-r from-orange-400 to-amber-500 rounded-full flex items-center justify-center shadow-2xl shadow-orange-500/50">
-                <span className="text-2xl">🚗</span>
-              </div>
-            </div>
-          </div>
-
-          <h2 className="text-5xl sm:text-6xl md:text-7xl font-black mb-8 leading-tight">
-            <span className="bg-gradient-to-r from-orange-400 to-amber-500 bg-clip-text text-transparent">
-              READY TO
-            </span>
-            <span className="block text-orange-400">HIT THE ROAD?</span>
+      {/* CTA Section */}
+      <section className="w-full py-20 bg-gradient-to-r from-gray-800 to-green-900 backdrop-blur-lg relative">
+        <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 text-center">
+          <h2 className="text-3xl font-bold text-white mb-6">
+            Ready to Find Your New Car?
           </h2>
-
-          <p className="text-xl text-orange-200 mb-12 max-w-2xl mx-auto leading-relaxed">
-            Book your perfect car today and experience the freedom of the open road. 
-            Quality vehicles, unbeatable prices, and exceptional service await.
+          <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+            Browse our extensive inventory and experience the EcoAuto difference today.
           </p>
-
-          <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <PrimaryButton 
-              label="Book Your Car Now" 
+              label="View All Vehicles" 
               onClick={onExplore}
               size="large"
-              className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 border-2 border-orange-500 text-white px-12 py-5 rounded-xl font-bold transform hover:scale-105 transition-all duration-300 shadow-2xl shadow-orange-500/30"
+              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg transform hover:scale-105 transition-all duration-300"
             />
             <PrimaryButton 
-              label="Call Us: +63 912 345 6789" 
+              label="Contact Sales" 
               onClick={onOrder}
               type="outline"
               size="large"
-              className="border-2 border-orange-500 text-orange-300 hover:bg-orange-500 hover:text-white px-12 py-5 rounded-xl font-bold transform hover:scale-105 transition-all duration-300 backdrop-blur-sm"
+              className="border-2 border-white text-white hover:bg-white/10 backdrop-blur-sm transform hover:scale-105 transition-all duration-300 hover:border-green-400"
             />
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="relative z-10 bg-black/80 backdrop-blur-lg border-t border-orange-800 mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-            
-            {/* Brand */}
-            <div className="lg:col-span-1">
-              <h3 className="text-3xl font-black text-orange-400 mb-6">CAR RENTAL PH</h3>
-              <p className="text-orange-300 mb-8 leading-relaxed">
-                Your trusted partner for quality car rentals in the Philippines. Affordable rates, premium service.
+      <footer className="w-full bg-gray-900 border-t border-gray-700 relative">
+        <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8 py-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="sm:col-span-2 lg:col-span-1">
+              <h3 className="text-2xl font-bold text-white mb-4 bg-gradient-to-r from-green-500 to-emerald-500 bg-clip-text text-transparent">
+                Shiel
+              </h3>
+              <p className="text-gray-400 mb-6 text-sm leading-relaxed">
+                Your trusted partner for sustainable automotive sales and service since 1990.
               </p>
-              <div className="flex space-x-4">
-                {['📞', '💬', '📧', '📍'].map((icon, index) => (
+              <div className="flex space-x-3">
+                {['🚗', '💰', '🛡️', '⭐'].map((icon, index) => (
                   <div 
                     key={index} 
-                    className="w-12 h-12 bg-orange-900/50 rounded-xl flex items-center justify-center hover:bg-orange-800 transition-all duration-300 cursor-pointer hover:scale-110 shadow-lg border border-orange-700"
+                    className="w-8 h-8 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-green-500 transition-all duration-300 cursor-pointer"
                   >
-                    <span className="text-orange-300 text-lg">{icon}</span>
+                    <span className="text-white text-sm">{icon}</span>
                   </div>
                 ))}
               </div>
             </div>
-
-            {/* Links */}
+            
             {[
               {
-                title: "CAR TYPES",
-                items: ['Economy Cars', 'SUV & MPV', 'Luxury Vehicles', 'Electric Cars']
+                title: "Inventory",
+                items: ['New Vehicles', 'Pre-Owned', 'Electric Cars', 'Hybrid Models']
               },
               {
-                title: "SERVICES",
-                items: ['Short Term Rental', 'Long Term Rental', 'Corporate Rental', 'Airport Pickup']
+                title: "Services",
+                items: ['Financing', 'Test Drives', 'Delivery', 'Maintenance']
               },
               {
-                title: "CONTACT",
-                items: ['+63 912 345 6789', 'info@carrentalph.com', 'Manila, Philippines', '24/7 Support']
+                title: "Contact",
+                items: ['+1 (555) 123-4567', 'info@ecoauto.com', 'Mon-Sat: 9AM-8PM', '24/7 Support']
               }
             ].map((column, colIndex) => (
               <div key={colIndex}>
-                <h4 className="text-lg font-bold text-orange-400 mb-6">{column.title}</h4>
-                <ul className="space-y-4">
+                <h4 className="text-lg font-semibold text-white mb-4">
+                  {column.title}
+                </h4>
+                <ul className="space-y-2">
                   {column.items.map((item, itemIndex) => (
                     <li key={itemIndex}>
-                      <a href="#" className="text-orange-300 hover:text-orange-200 transition-all duration-300 text-base hover:translate-x-2 inline-block">
+                      <a href="#" className="text-gray-400 hover:text-green-400 transition-colors duration-300 text-sm">
                         {item}
                       </a>
                     </li>
@@ -481,37 +354,23 @@ const LandingPage = ({ onExplore, onOrder }) => {
               </div>
             ))}
           </div>
-
-          {/* Bottom */}
-          <div className="border-t border-orange-800 mt-16 pt-8 text-center">
-            <p className="text-orange-400">
-              © 2024 Car Rental PH. Your journey, our priority.
+          
+          <div className="border-t border-gray-700 mt-8 pt-6 text-center">
+            <p className="text-gray-500 text-sm">
+              © 2024 EcoAuto Motors. Sustainable automotive sales and service.
             </p>
           </div>
         </div>
       </footer>
 
       <style jsx>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px) scale(1); }
-          50% { transform: translateY(-10px) scale(1.1); }
+        @keyframes scale-in {
+          0% { transform: scaleX(0); }
+          100% { transform: scaleX(1); }
         }
-        @keyframes float-delayed {
-          0%, 100% { transform: translateY(0px) scale(1); }
-          50% { transform: translateY(-8px) scale(1.05); }
-        }
-        @keyframes pulse-slow {
-          0%, 100% { opacity: 0.3; }
-          50% { opacity: 0.6; }
-        }
-        .animate-float {
-          animation: float 3s ease-in-out infinite;
-        }
-        .animate-float-delayed {
-          animation: float-delayed 4s ease-in-out infinite;
-        }
-        .animate-pulse-slow {
-          animation: pulse-slow 6s ease-in-out infinite;
+        .animate-scale-in {
+          animation: scale-in 1s ease-out forwards;
+          animation-delay: 0.5s;
         }
       `}</style>
     </div>
